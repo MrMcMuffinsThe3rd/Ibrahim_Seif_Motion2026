@@ -171,15 +171,36 @@ public class PlayerController : MonoBehaviour
 
     public FacingDirection GetFacingDirection()
     {
-        if(Keyboard.current.leftArrowKey.isPressed)
+        //the facing direction should be updated to maintain the direction that was last faced when the character was moving.
+
+        if (playerRB.linearVelocity != Vector2.zero) //if the character is walking
         {
-            //Debug.Log("facing left");
-            return FacingDirection.left;
+            //check which way they're walking in
+            if (playerRB.linearVelocity.x > 0 || Keyboard.current.rightArrowKey.isPressed) //if theyre walking right
+            {
+                return FacingDirection.right;
+            }
+            else //if they're walking left
+            {
+                return FacingDirection.left;
+            }
         }
-        else
+        else //if they're not walking
         {
-            //Debug.Log("facing right");
-            return FacingDirection.right;
+            //check last direction when moving
+            if (Keyboard.current.rightArrowKey.wasReleasedThisFrame) //if they were walking right
+            {
+                return FacingDirection.right;
+            }
+            if (Keyboard.current.leftArrowKey.wasReleasedThisFrame) //if they were walking left
+            {
+                return FacingDirection.left;
+            }
+            else                 
+            {
+                return FacingDirection.right;
+            }
+           
         }
     }
 }
