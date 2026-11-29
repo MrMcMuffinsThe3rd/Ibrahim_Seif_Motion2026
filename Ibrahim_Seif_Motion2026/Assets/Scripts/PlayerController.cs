@@ -27,6 +27,8 @@ public class PlayerController : MonoBehaviour
 
     public bool wasJumpTriggered;
 
+    float minSpeed = 0.3f;
+
     //Vector3 currentVelocity;
 
     public enum FacingDirection
@@ -69,7 +71,7 @@ public class PlayerController : MonoBehaviour
     {
      
         //If the player provides input for a jump, give them the initial jump velocity
-        if (Keyboard.current.sKey.wasPressedThisFrame)
+        if (Keyboard.current.spaceKey.wasPressedThisFrame)
         {
             wasJumpTriggered = true;
             //playerInput.y += apexHeight; //jump up 
@@ -108,11 +110,18 @@ public class PlayerController : MonoBehaviour
             {
                 newVelocity.x = -maxSpeed; //only works in the left direction
             }
+          
         }
         else
         {
             //deccelerate
             newVelocity -= playerRB.linearVelocity * acceleration * Time.deltaTime;
+
+            if(Mathf.Abs(newVelocity.x) < minSpeed)
+            {
+                newVelocity = Vector2.zero;
+            }
+
         }
         Debug.Log(newVelocity);
         playerRB.linearVelocity = newVelocity;
@@ -123,15 +132,16 @@ public class PlayerController : MonoBehaviour
 
     public bool IsWalking()
     {
-        if (Keyboard.current.leftArrowKey.isPressed || Keyboard.current.rightArrowKey.isPressed)
+
+        if (playerRB.linearVelocity == Vector2.zero)
         {
-            //Debug.Log("character is walking");
-            return true;
+            //Debug.Log("character is still");
+            return false;
         }
         else 
         {
-            //Debug.Log("character is still");
-            return false; 
+            //Debug.Log("character is walking");
+            return true; 
         }
         
     }
