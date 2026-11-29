@@ -98,22 +98,15 @@ public class PlayerController : MonoBehaviour
         if (playerInput.x != 0)
         {
             //accelerate
+            //problem: exceeds maxSpeed
             newVelocity += playerInput * acceleration * Time.deltaTime;
         }
         else
         {
-            newVelocity = Vector2.zero;
+            //deccelerate
+            newVelocity -= playerRB.linearVelocity * acceleration * Time.deltaTime;
         }
-        //if (playerInput.y != 0)
-        //{
-        //    //jump
-        //    newVelocity = playerInput * initialJumpVelocity * Time.deltaTime;
-        //}
-        //else
-        //{
-        //    newVelocity = Vector2.zero;
-        //}
-
+        Debug.Log(newVelocity);
         playerRB.linearVelocity = newVelocity;
             
 
@@ -147,12 +140,12 @@ public class PlayerController : MonoBehaviour
 
         if (hit.collider == null) 
         {
-            Debug.Log("character NOT grounded");
+            //Debug.Log("character NOT grounded");
             return false;
         }
         else
         {
-            Debug.Log("character IS grounded");
+            //Debug.Log("character IS grounded");
             return true;
         }
 
