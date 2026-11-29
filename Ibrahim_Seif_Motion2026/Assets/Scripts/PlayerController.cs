@@ -98,8 +98,16 @@ public class PlayerController : MonoBehaviour
         if (playerInput.x != 0)
         {
             //accelerate
-            //problem: exceeds maxSpeed
             newVelocity += playerInput * acceleration * Time.deltaTime;
+
+            if (newVelocity.x > maxSpeed)
+            {
+                newVelocity.x = maxSpeed; //only works in the right direction
+            }
+            if (newVelocity.x < -maxSpeed)
+            {
+                newVelocity.x = -maxSpeed; //only works in the left direction
+            }
         }
         else
         {
