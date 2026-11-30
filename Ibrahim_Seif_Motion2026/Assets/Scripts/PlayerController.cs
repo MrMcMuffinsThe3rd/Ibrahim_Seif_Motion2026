@@ -17,7 +17,8 @@ public class PlayerController : MonoBehaviour
     public float acceleration;
     private float accelerationTime = 1;
 
-    public float distance;
+    public float RaycastDistance;
+    public LayerMask groundLayer;
 
     public float apexHeight;
     public float apexTime;
@@ -26,6 +27,8 @@ public class PlayerController : MonoBehaviour
      public float initialJumpVelocity;
 
     public bool wasJumpTriggered;
+
+    public float terminalSpeed;
 
     float minSpeed = 0.3f;
 
@@ -123,7 +126,7 @@ public class PlayerController : MonoBehaviour
             }
 
         }
-        Debug.Log(newVelocity);
+        //Debug.Log(newVelocity);
         playerRB.linearVelocity = newVelocity;
             
 
@@ -151,21 +154,22 @@ public class PlayerController : MonoBehaviour
     {
         //Using: https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/physics2d/raycast
 
+        //Using: https://kylewbanks.com/blog/unity-2d-checking-if-a-character-or-object-is-on-the-ground-using-raycasts
+        //Using: https://docs.unity.com/en-us/engine/6000.6/manual/working-with-gameobjects/layers/create
 
-        RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, distance, 1); //returns RaycastHit2D
+        Debug.DrawRay(transform.position, Vector2.down, Color.green);
+        RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, RaycastDistance, groundLayer); //returns RaycastHit2D
 
         //Debug.Log(hit.collider.gameObject.name);
 
-        if (hit.collider == null) 
+        if (hit.collider != null)
         {
-            //Debug.Log("character NOT grounded");
-            return false;
-        }
-        else
-        {
-            //Debug.Log("character IS grounded");
+            Debug.Log("character IS grounded");
             return true;
         }
+
+        Debug.Log("character NOT grounded");
+        return false;
 
     }
 
@@ -196,11 +200,11 @@ public class PlayerController : MonoBehaviour
             {
                 return FacingDirection.left;
             }
-            else                 
+            else
             {
                 return FacingDirection.right;
             }
-           
+
         }
     }
 }
