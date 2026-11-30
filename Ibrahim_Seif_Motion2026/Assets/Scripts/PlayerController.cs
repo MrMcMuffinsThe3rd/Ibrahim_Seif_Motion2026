@@ -15,7 +15,10 @@ public class PlayerController : MonoBehaviour
     public Transform visuals;
 
     public float acceleration;
+
+    public float decceleration;
     private float accelerationTime = 1;
+    private float deccelerationTime = 1;
 
     public float RaycastDistance;
     public LayerMask groundLayer;
@@ -23,7 +26,7 @@ public class PlayerController : MonoBehaviour
     public float apexHeight;
     public float apexTime;
 
-      float gravity;
+      public float gravity;
       float initialJumpVelocity;
 
      bool wasJumpTriggered;
@@ -31,7 +34,16 @@ public class PlayerController : MonoBehaviour
     public float terminalSpeed;
     public float CoyoteTime;
 
-    float minSpeed = 0.3f;
+    //this is storing the last facing direction that the character was facing
+    private FacingDirection lastFacingDirection = FacingDirection.right;
+
+    float minSpeed = 0.5f;
+
+    private MoveState currentMoveState = MoveState.idle;
+
+    public bool isDashing = false;
+    public float dashSpeed;
+    public float dashDuration;
 
     //Vector3 currentVelocity;
 
@@ -40,12 +52,20 @@ public class PlayerController : MonoBehaviour
         left, right
     }
 
+    //describes what the character is currently doing in terms of its motion
+    public enum MoveState
+    {
+        idle, move, walk, jump
+    }
+
     // Start is called before the first frame update
     void Start()
     {
         //playerRB = GetComponent<Rigidbody2D>();
 
         acceleration = maxSpeed / accelerationTime;
+
+        decceleration = maxSpeed / deccelerationTime;
 
         gravity = -2 * apexHeight / (apexTime * apexTime);
 
@@ -75,19 +95,83 @@ public class PlayerController : MonoBehaviour
     {
      
         //If the player provides input for a jump, give them the initial jump velocity
-        if (Keyboard.current.spaceKey.wasPressedThisFrame)
+        //this one is not in FixedUpdate because wasPressedThisFrame will not be in synch with FixedUpdate because 
+        //FixedUpdate runs consistent frames
+        if (Keyboard.current.spaceKey.wasPressedThisFrame && IsGrounded() == true)
         {
             wasJumpTriggered = true;
             //playerInput.y += apexHeight; //jump up 
+        }
+        if(Keyboard.current.zKey.wasPressedThisFrame && IsGrounded() == true)
+        {
+            isDashing = true;
+            //dashTriggered = true; ////prof solution
         }
 
     }
 
     private void MovementUpdate(Vector2 playerInput)
     {
+        //for dashing, you want to turn off your motion movement while the dash is happening 
 
         Vector2 newVelocity = playerRB.linearVelocity;
 
+        if(isDashing == false)
+        {
+            newVelocity = WalkUpdate(playerInput, newVelocity);
+
+        }
+        else
+        {
+            //run the dash logic for this otherwise
+
+            //a dash is like a jump in terms of the "force" being added instantly (so no Time.deltatime)
+            if(lastFacingDirection == FacingDirection.right)
+            {
+                newVelocity.x = dashSpeed;
+                StartCoroutine(DashTime());
+            }
+            if(lastFacingDirection == FacingDirection.left)
+            {
+                newVelocity.x = -dashSpeed;
+                StartCoroutine(DashTime());
+            }
+
+            //prof solution:
+            //if (dashTriggered == true)
+            //{
+            //    if (lastFacingDirection == FacingDirection.left)
+            //    {
+            //        newVelocity.x = -dashSpeed;
+            //    }
+            //    else
+            //    {
+            //        newVelocity.x = dashSpeed;
+            //    }
+            //    dashTriggered = false;
+            //}
+
+            //timeDashing += Time.deltaTime; //bec no coroutine
+            //if (timeDashing > dashDuration)
+            //{
+            //    isDashing = false;
+            //    timeDashing = 0f;
+            //}
+        }
+
+        playerRB.linearVelocity = newVelocity;
+            
+
+    }
+    //using: https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/coroutine
+    IEnumerator DashTime()
+    {
+        yield return new WaitForSeconds(dashDuration);
+        isDashing = false;
+    }
+
+    private Vector2 WalkUpdate(Vector2 playerInput, Vector2 newVelocity)
+    {
         //Vector2 currentVelocity = playerRB.linearVelocity;
 
         Debug.Log(newVelocity);
@@ -100,28 +184,28 @@ public class PlayerController : MonoBehaviour
                                                  //you're instantly setting the value
             wasJumpTriggered = false;
         }
-        if(IsGrounded() == false)
+        if (IsGrounded() == false)
         {
             CoyoteTime += 0.1f; //acts as a timer since character became ungrounded 
             //apply the gravity that we calculate over time
             //fall
             newVelocity.y += gravity * Time.fixedDeltaTime; //go down (//negative means down, positive means up)
 
-            if(newVelocity.y < -terminalSpeed)
+            if (newVelocity.y < -terminalSpeed)
             {
                 newVelocity.y = -terminalSpeed;
             }
 
-            if(CoyoteTime < 5 && CoyoteTime != 0 && Keyboard.current.spaceKey.wasPressedThisFrame)
+            if (CoyoteTime < 3 && CoyoteTime != 0 && Keyboard.current.spaceKey.wasPressedThisFrame)
             {
                 //jump
                 newVelocity.y = initialJumpVelocity;
-                CoyoteTime = 0f;
+                //CoyoteTime = 0f;
                 wasJumpTriggered = false;
             }
         }
 
-        if (playerInput.x != 0)
+        if (playerInput.x != 0 && isDashing == false)
         {
             //accelerate
             newVelocity += playerInput * acceleration * Time.deltaTime;
@@ -134,22 +218,46 @@ public class PlayerController : MonoBehaviour
             {
                 newVelocity.x = -maxSpeed; //only works in the left direction
             }
-          
+
+            //check the absolute value of newVelocity then do: newVelocity.x = maxSpeed * Mathf.Sign(currentVelocity.x);
+            //if(Mathf.Abs(newVelocity.x) > maxSpeed)
+            //{
+            //  newVelocity.x = maxSpeed * Mathf.Sign(currentVelocity.x);
+            //}
+            //Mathf.clamp(-maxSpeed, maxSpeed);
+
         }
         else
         {
             //deccelerate
             newVelocity -= playerRB.linearVelocity * acceleration * Time.deltaTime;
 
-            if(Mathf.Abs(newVelocity.x) < minSpeed)
+            if (Mathf.Abs(newVelocity.x) < minSpeed)
             {
                 newVelocity.x = 0f;
             }
 
-        }
-        playerRB.linearVelocity = newVelocity;
-            
+            //this by itself is not enough to work with facingDirection (character will turn to face directions in quick succession)
+            //newVelocity -= Mathf.Sign(newVelocity.x) * decceleration * Time.deltaTime;
 
+            //this will fix the issue from the line before
+            //float changeInXVelocity = Mathf.Sign(newVelocity.x) * decceleration * Time.deltaTime;
+
+            //if the change would make the velocity switch directions, then stop
+
+            //if(changeInXVelocity > newVelocity.x)
+            //{
+            //    newVelocity.x = 0f;
+            //}
+            //deccelerate as normal
+            //else
+            //{
+            //    newVelocity.x -= changeInXVelocity;
+            //}
+
+        }
+
+        return newVelocity;
 
     }
 
@@ -166,7 +274,10 @@ public class PlayerController : MonoBehaviour
             //Debug.Log("character is walking");
             return true; 
         }
-        
+
+        //or we can do:
+        //return playerRB.linearVelocity.x != 0;
+
     }
     public bool IsGrounded() //is the character on the ground?
                              //use raycasting2D -> cast a raycast from the character's feet and if it hits the ground then it's grounded 
@@ -184,7 +295,7 @@ public class PlayerController : MonoBehaviour
 
         if (hit.collider != null)
         {
-            //Debug.Log("character IS grounded");
+            //Debug.Log("character IS grou9999nded");
             CoyoteTime = 0f;
             return true;
         }
@@ -192,40 +303,61 @@ public class PlayerController : MonoBehaviour
         //Debug.Log("character NOT grounded");
         return false;
 
+        //or we can do:
+        //bool isGrounded = Physics2D.Raycast(transform.position, Vector2.down, groundCheckDistance);
+        //Debug.DrawLine(transform.position, transform.position + Vector3.down * groundCheckDistance, Color.red);
+
+        //Debug.Log(isGrounded);
+        //return true;
+
     }
 
     public FacingDirection GetFacingDirection()
     {
+
+        if (playerRB.linearVelocityX > 0)
+        {
+            lastFacingDirection = FacingDirection.right;
+        }
+        else if (playerRB.linearVelocityX < 0)
+        {
+            lastFacingDirection = FacingDirection.left;
+        }
+
+        //we want to return the last direction we were facing
+        return lastFacingDirection;
+
         //the facing direction should be updated to maintain the direction that was last faced when the character was moving.
 
-        if (playerRB.linearVelocity != Vector2.zero) //if the character is walking
-        {
-            //check which way they're walking in
-            if (playerRB.linearVelocity.x > 0 || Keyboard.current.rightArrowKey.isPressed) //if theyre walking right
-            {
-                return FacingDirection.right;
-            }
-            else //if they're walking left
-            {
-                return FacingDirection.left;
-            }
-        }
-        else //if they're not walking
-        {
-            //check last direction when moving
-            if (Keyboard.current.rightArrowKey.wasReleasedThisFrame) //if they were walking right
-            {
-                return FacingDirection.right;
-            }
-            if (Keyboard.current.leftArrowKey.wasReleasedThisFrame) //if they were walking left
-            {
-                return FacingDirection.left;
-            }
-            else
-            {
-                return FacingDirection.right;
-            }
+        //if (playerRB.linearVelocity != Vector2.zero) //if the character is walking
+        //{
+        //    //check which way they're walking in
+        //    if (playerRB.linearVelocity.x > 0 || Keyboard.current.rightArrowKey.isPressed) //if theyre walking right
+        //    {
+        //        return FacingDirection.right;
+        //    }
+        //    else //if they're walking left
+        //    {
+        //        return FacingDirection.left;
+        //    }
+        //}
+        //else //if they're not walking
+        //{
+        //    //check last direction when moving
+        //    if (Keyboard.current.rightArrowKey.wasReleasedThisFrame) //if they were walking right
+        //    {
+        //        return FacingDirection.right;
+        //    }
+        //    if (Keyboard.current.leftArrowKey.wasReleasedThisFrame) //if they were walking left
+        //    {
+        //        return FacingDirection.left;
+        //    }
+        //    else
+        //    {
+        //        return FacingDirection.right;
+        //    }
 
-        }
+        //}
+
     }
 }
