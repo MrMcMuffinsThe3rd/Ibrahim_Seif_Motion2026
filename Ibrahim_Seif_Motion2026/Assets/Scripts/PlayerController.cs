@@ -23,12 +23,13 @@ public class PlayerController : MonoBehaviour
     public float apexHeight;
     public float apexTime;
 
-     public float gravity;
-     public float initialJumpVelocity;
+      float gravity;
+      float initialJumpVelocity;
 
-    public bool wasJumpTriggered;
+     bool wasJumpTriggered;
 
     public float terminalSpeed;
+    public float CoyoteTime;
 
     float minSpeed = 0.3f;
 
@@ -89,15 +90,35 @@ public class PlayerController : MonoBehaviour
 
         //Vector2 currentVelocity = playerRB.linearVelocity;
 
+        Debug.Log(newVelocity);
+        //Debug.Log(playerRB.linearVelocity);
 
-        //apply the gravity that we calculate over time
-        newVelocity.y += gravity * Time.fixedDeltaTime; //negative means down, positive means up
-
-        if (wasJumpTriggered == true)
+        if (wasJumpTriggered == true && IsGrounded() == true)
         {
+            //jump
             newVelocity.y = initialJumpVelocity; //do i neeed a deltatime here? --> no, because you're not changing it over time,
                                                  //you're instantly setting the value
             wasJumpTriggered = false;
+        }
+        if(IsGrounded() == false)
+        {
+            CoyoteTime += 0.1f; //acts as a timer since character became ungrounded 
+            //apply the gravity that we calculate over time
+            //fall
+            newVelocity.y += gravity * Time.fixedDeltaTime; //go down (//negative means down, positive means up)
+
+            if(newVelocity.y < -terminalSpeed)
+            {
+                newVelocity.y = -terminalSpeed;
+            }
+
+            if(CoyoteTime < 5 && CoyoteTime != 0 && Keyboard.current.spaceKey.wasPressedThisFrame)
+            {
+                //jump
+                newVelocity.y = initialJumpVelocity;
+                CoyoteTime = 0f;
+                wasJumpTriggered = false;
+            }
         }
 
         if (playerInput.x != 0)
@@ -122,11 +143,10 @@ public class PlayerController : MonoBehaviour
 
             if(Mathf.Abs(newVelocity.x) < minSpeed)
             {
-                newVelocity = Vector2.zero;
+                newVelocity.x = 0f;
             }
 
         }
-        //Debug.Log(newVelocity);
         playerRB.linearVelocity = newVelocity;
             
 
@@ -164,11 +184,12 @@ public class PlayerController : MonoBehaviour
 
         if (hit.collider != null)
         {
-            Debug.Log("character IS grounded");
+            //Debug.Log("character IS grounded");
+            CoyoteTime = 0f;
             return true;
         }
 
-        Debug.Log("character NOT grounded");
+        //Debug.Log("character NOT grounded");
         return false;
 
     }

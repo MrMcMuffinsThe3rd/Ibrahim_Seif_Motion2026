@@ -316,7 +316,7 @@ GameObject:
   - component: {fileID: 1054579210}
   - component: {fileID: 1054579209}
   - component: {fileID: 1054579211}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: GroundTilemap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -385,7 +385,7 @@ TilemapRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 2
   m_MaskInteraction: 0
   m_ChunkSize: {x: 32, y: 32, z: 32}
   m_ChunkCullingBounds: {x: 0, y: 0, z: 0}
@@ -1713,12 +1713,13 @@ MonoBehaviour:
   maxSpeed: 3
   visuals: {fileID: 1598075210}
   acceleration: 1
-  distance: 1
+  RaycastDistance: 0.65
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 8
   apexHeight: 3
   apexTime: 1
-  gravity: 0
-  initialJumpVelocity: 0
-  wasJumpTriggered: 0
+  terminalSpeed: 5
 --- !u!4 &1433354315
 Transform:
   m_ObjectHideFlags: 0
