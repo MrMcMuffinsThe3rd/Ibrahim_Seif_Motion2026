@@ -219,6 +219,21 @@ public class PlayerController : MonoBehaviour
                 newVelocity.x = -maxSpeed; //only works in the left direction
             }
 
+            //QUICK TURN IMPLEMENTATION
+            //checks if velocity is greater than zero (aka character is walking is true)
+            //then checks if the player has pressed the input for either direction then flips the walking directions accordingly
+            if (newVelocity.x > 0 && Keyboard.current.leftArrowKey.isPressed) //was going right and player presses input to walk left
+            {
+                //switch the velocity direction
+                newVelocity.x = newVelocity.x * -1;
+            }
+            if (newVelocity.x < 0 && Keyboard.current.rightArrowKey.isPressed) //was walking left and player presses input to walk right
+            {
+                //switch the velocity direction
+                newVelocity.x = newVelocity.x * -1;
+            }
+
+
             //check the absolute value of newVelocity then do: newVelocity.x = maxSpeed * Mathf.Sign(currentVelocity.x);
             //if(Mathf.Abs(newVelocity.x) > maxSpeed)
             //{
