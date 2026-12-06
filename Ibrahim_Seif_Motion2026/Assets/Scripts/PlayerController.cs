@@ -240,7 +240,7 @@ public class PlayerController : MonoBehaviour
         else
         {
             //deccelerate
-            newVelocity -= playerRB.linearVelocity * acceleration * Time.deltaTime;
+            newVelocity.x -= playerRB.linearVelocity.x * acceleration * Time.deltaTime;
 
             if (Mathf.Abs(newVelocity.x) < minSpeed)
             {
