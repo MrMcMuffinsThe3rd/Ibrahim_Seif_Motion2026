@@ -1727,6 +1727,7 @@ MonoBehaviour:
   isDashing: 0
   dashSpeed: 5
   dashDuration: 0
+  wallJumpGravity: 1
 --- !u!4 &1433354315
 Transform:
   m_ObjectHideFlags: 0

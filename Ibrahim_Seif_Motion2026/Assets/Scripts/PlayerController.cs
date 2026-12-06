@@ -45,6 +45,9 @@ public class PlayerController : MonoBehaviour
     public float dashSpeed;
     public float dashDuration;
 
+    public float wallJumpGravity;
+    bool isWallJumping = false;
+
     //Vector3 currentVelocity;
 
     public enum FacingDirection
@@ -97,7 +100,7 @@ public class PlayerController : MonoBehaviour
         //If the player provides input for a jump, give them the initial jump velocity
         //this one is not in FixedUpdate because wasPressedThisFrame will not be in synch with FixedUpdate because 
         //FixedUpdate runs consistent frames
-        if (Keyboard.current.spaceKey.wasPressedThisFrame && IsGrounded() == true)
+        if (Keyboard.current.spaceKey.wasPressedThisFrame)
         {
             wasJumpTriggered = true;
             //playerInput.y += apexHeight; //jump up 
@@ -174,10 +177,10 @@ public class PlayerController : MonoBehaviour
     {
         //Vector2 currentVelocity = playerRB.linearVelocity;
 
-        Debug.Log(newVelocity);
+        //Debug.Log(newVelocity);
         //Debug.Log(playerRB.linearVelocity);
 
-        if (wasJumpTriggered == true && IsGrounded() == true)
+        if (wasJumpTriggered == true && CoyoteTime < 3)
         {
             //jump
             newVelocity.y = initialJumpVelocity; //do i neeed a deltatime here? --> no, because you're not changing it over time,
@@ -194,14 +197,6 @@ public class PlayerController : MonoBehaviour
             if (newVelocity.y < -terminalSpeed)
             {
                 newVelocity.y = -terminalSpeed;
-            }
-
-            if (CoyoteTime < 3 && CoyoteTime != 0 && Keyboard.current.spaceKey.wasPressedThisFrame)
-            {
-                //jump
-                newVelocity.y = initialJumpVelocity;
-                //CoyoteTime = 0f;
-                wasJumpTriggered = false;
             }
         }
 
@@ -304,15 +299,32 @@ public class PlayerController : MonoBehaviour
         //Using: https://docs.unity.com/en-us/engine/6000.6/manual/working-with-gameobjects/layers/create
 
         Debug.DrawRay(transform.position, Vector2.down, Color.green);
-        RaycastHit2D hit = Physics2D.Raycast(transform.position, Vector2.down, RaycastDistance, groundLayer); //returns RaycastHit2D
+        RaycastHit2D groundHit = Physics2D.Raycast(transform.position, Vector2.down, RaycastDistance, groundLayer); //returns RaycastHit2D
 
         //Debug.Log(hit.collider.gameObject.name);
 
-        if (hit.collider != null)
+        if (groundHit.collider != null)
         {
-            //Debug.Log("character IS grou9999nded");
+            //Debug.Log("character IS grounded");
             CoyoteTime = 0f;
             return true;
+        }
+
+        //WALL JUMPING IMPLEMENTATION
+        RaycastHit2D RightWallHit = Physics2D.Raycast(transform.position, Vector2.right, RaycastDistance, groundLayer); //detects walls on the right
+        RaycastHit2D LeftWallHit = Physics2D.Raycast(transform.position, Vector2.left, RaycastDistance, groundLayer); //detects walls on the left
+
+        //For raycast debugging
+        Debug.DrawRay(transform.position, Vector2.right, Color.red);
+        Debug.DrawRay(transform.position, Vector2.left, Color.blue);
+
+        //if raycast detects a wall (left/right) and the character is ungrounded
+        if ((RightWallHit.collider != null || LeftWallHit.collider != null)) 
+        {
+            isWallJumping = true;
+            WallJump();
+
+            return false;
         }
 
         //Debug.Log("character NOT grounded");
@@ -325,6 +337,25 @@ public class PlayerController : MonoBehaviour
         //Debug.Log(isGrounded);
         //return true;
 
+    }
+
+    public void WallJump()
+    {
+        //gravity = wallJumpGravity;
+
+        Debug.Log(isWallJumping);
+
+        CoyoteTime = 0;
+
+        //we have to alter the jump code bec rn the chaarcter can only "trigger" jump when grounded
+        //and can trigger it again within cayote time 
+        //we need a wallJump bool to detect if we're wall jumping
+
+
+        //if (wasJumpTriggered == true && (Keyboard.current.leftArrowKey.isPressed || Keyboard.current.rightArrowKey.isPressed))
+        //{
+        //    wasJumpTriggered = false;
+        //}
     }
 
     public FacingDirection GetFacingDirection()
