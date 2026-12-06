@@ -100,7 +100,7 @@ public class PlayerController : MonoBehaviour
         //If the player provides input for a jump, give them the initial jump velocity
         //this one is not in FixedUpdate because wasPressedThisFrame will not be in synch with FixedUpdate because 
         //FixedUpdate runs consistent frames
-        if (Keyboard.current.spaceKey.wasPressedThisFrame)
+        if (Keyboard.current.spaceKey.wasPressedThisFrame && CoyoteTime < 3)
         {
             wasJumpTriggered = true;
             //playerInput.y += apexHeight; //jump up 
