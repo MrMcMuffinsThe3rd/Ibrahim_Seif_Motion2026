@@ -27,11 +27,29 @@ public class PlayerVisuals : MonoBehaviour
         VisualsUpdate();
     }
 
+    public void ChangeAnimation(PlayerController.VisualState newState)
+    {
+        Debug.Log("Changing Animation: " + newState.ToString());
+        switch(newState)
+        {
+            case PlayerController.VisualState.idle:
+                animator.Play("Idle");
+                break;
+
+            case PlayerController.VisualState.walk:
+                animator.Play("Walking"); //make sure the name (e.g "walking") matches whatever you have in the animator
+                break;
+
+            case PlayerController.VisualState.jump:
+                animator.Play("Jumping");
+                break;
+        }
+
+    }
+
     //It is not recommended to make changes to the functionality of this code for the W10 journal.
     private void VisualsUpdate()
     {
-        animator.SetBool(isWalkingHash, playerController.IsWalking());
-        animator.SetBool(isGroundedHash, playerController.IsGrounded());
         switch (playerController.GetFacingDirection())
         {
             case PlayerController.FacingDirection.left:

@@ -1,10 +1,12 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Security.Cryptography;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
 using UnityEngine.Tilemaps;
+using UnityEngine.Events;
 
 public class PlayerController : MonoBehaviour
 {
@@ -39,7 +41,7 @@ public class PlayerController : MonoBehaviour
 
     float minSpeed = 0.5f;
 
-    private MoveState currentMoveState = MoveState.idle;
+    private VisualState currentMoveState = VisualState.idle;
 
     public bool isDashing = false;
     public float dashSpeed;
@@ -47,6 +49,11 @@ public class PlayerController : MonoBehaviour
 
     public float wallJumpGravity;
     bool isWallJumping = false;
+
+    public UnityEvent<VisualState> onVisualStateChange; //we're passing our visualState which is the thing we want our animation to change to
+
+    private VisualState currentVisualState = VisualState.idle;
+
 
     //Vector3 currentVelocity;
 
@@ -56,9 +63,9 @@ public class PlayerController : MonoBehaviour
     }
 
     //describes what the character is currently doing in terms of its motion
-    public enum MoveState
+    public enum VisualState
     {
-        idle, move, walk, jump
+        idle, walk, jump
     }
 
     // Start is called before the first frame update
@@ -111,6 +118,60 @@ public class PlayerController : MonoBehaviour
             //dashTriggered = true; ////prof solution
         }
 
+        StateUpdate();
+    }
+
+    private void StateUpdate()
+    {
+        bool isWalking = IsWalking();
+        bool isGrounded = IsGrounded();
+
+        switch (currentVisualState)
+        {
+            case VisualState.idle:
+                //Do stuff because the character is idle
+
+                if (isWalking) //
+                {
+                    currentVisualState = VisualState.walk;
+                    onVisualStateChange.Invoke(currentVisualState);
+                }
+                if (!isGrounded)
+                {
+                    currentVisualState = VisualState.jump;
+                    onVisualStateChange.Invoke(currentVisualState);
+                }
+                break;
+            case VisualState.walk:
+                if (!isWalking) //
+                {
+                    currentVisualState = VisualState.idle;
+                    onVisualStateChange.Invoke(currentVisualState);
+                }
+                if (!isGrounded)
+                {
+                    currentVisualState = VisualState.jump;
+                    onVisualStateChange.Invoke(currentVisualState);
+                }
+                break;
+            case VisualState.jump:
+
+                if (isGrounded)
+                {
+                    if (isWalking) //
+                    {
+                        currentVisualState = VisualState.walk;
+                        onVisualStateChange.Invoke(currentVisualState);
+                    }
+                    else
+                    {
+                        currentVisualState = VisualState.idle;
+                        onVisualStateChange.Invoke(currentVisualState);
+                    }
+                }
+
+                break;
+        }
     }
 
     private void MovementUpdate(Vector2 playerInput)
@@ -274,7 +335,7 @@ public class PlayerController : MonoBehaviour
     public bool IsWalking()
     {
 
-        if (playerRB.linearVelocity == Vector2.zero)
+        if (playerRB.linearVelocity.x == 0)
         {
             //Debug.Log("character is still");
             return false;
