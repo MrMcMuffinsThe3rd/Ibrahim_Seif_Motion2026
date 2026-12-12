@@ -43,10 +43,12 @@ public class PlayerController : MonoBehaviour
 
     private VisualState currentMoveState = VisualState.idle;
 
+
     public bool isDashing = false;
     public float dashSpeed;
     public float dashDuration;
 
+    public float timeDashing;
     public float wallJumpGravity;
     bool isWallJumping = false;
 
@@ -112,7 +114,7 @@ public class PlayerController : MonoBehaviour
             wasJumpTriggered = true;
             //playerInput.y += apexHeight; //jump up 
         }
-        if(Keyboard.current.zKey.wasPressedThisFrame && IsGrounded() == true)
+        if(Keyboard.current.zKey.wasPressedThisFrame)
         {
             isDashing = true;
             //dashTriggered = true; ////prof solution
@@ -176,30 +178,57 @@ public class PlayerController : MonoBehaviour
 
     private void MovementUpdate(Vector2 playerInput)
     {
-        //for dashing, you want to turn off your motion movement while the dash is happening 
-
         Vector2 newVelocity = playerRB.linearVelocity;
 
-        if(isDashing == false)
+        //JUMPING
+
+        if (wasJumpTriggered == true && CoyoteTime < 3)
+        {
+     
+            //jump
+            newVelocity.y = initialJumpVelocity; //do i neeed a deltatime here? --> no, because you're not changing it over time,
+                                                     //you're instantly setting the value
+
+            wasJumpTriggered = false;
+
+        }
+        if (IsGrounded() == false)
+        {
+            CoyoteTime += 0.1f; //acts as a timer since character became ungrounded 
+            //apply the gravity that we calculate over time
+            //fall
+            newVelocity.y += gravity * Time.fixedDeltaTime; //go down (//negative means down, positive means up)
+
+            if (newVelocity.y < -terminalSpeed)
+            {
+                newVelocity.y = -terminalSpeed;
+            }
+
+        }
+
+        //for dashing, you want to turn off your motion movement while the dash is happening 
+
+        if (isDashing == false) //if we're not currently dashing
         {
             newVelocity = WalkUpdate(playerInput, newVelocity);
 
         }
-        else
+        else if (isDashing == true) //if dash is triggered and if previous dash is done executing 
         {
             //run the dash logic for this otherwise
 
             //a dash is like a jump in terms of the "force" being added instantly (so no Time.deltatime)
-            if(lastFacingDirection == FacingDirection.right)
+            if (lastFacingDirection == FacingDirection.right)
             {
                 newVelocity.x = dashSpeed;
                 StartCoroutine(DashTime());
             }
-            if(lastFacingDirection == FacingDirection.left)
+            if (lastFacingDirection == FacingDirection.left)
             {
                 newVelocity.x = -dashSpeed;
                 StartCoroutine(DashTime());
             }
+
 
             //prof solution:
             //if (dashTriggered == true)
@@ -215,13 +244,15 @@ public class PlayerController : MonoBehaviour
             //    dashTriggered = false;
             //}
 
-            //timeDashing += Time.deltaTime; //bec no coroutine
-            //if (timeDashing > dashDuration)
-            //{
-            //    isDashing = false;
-            //    timeDashing = 0f;
-            //}
         }
+
+        //prof solution continued
+        //timeDashing += Time.deltaTime; //bec no coroutine
+        //    if (timeDashing > dashDuration)
+        //    {
+        //        timeDashing = 0f;
+        //    }
+  
 
         playerRB.linearVelocity = newVelocity;
             
@@ -241,25 +272,8 @@ public class PlayerController : MonoBehaviour
         //Debug.Log(newVelocity);
         //Debug.Log(playerRB.linearVelocity);
 
-        if (wasJumpTriggered == true && CoyoteTime < 3)
-        {
-            //jump
-            newVelocity.y = initialJumpVelocity; //do i neeed a deltatime here? --> no, because you're not changing it over time,
-                                                 //you're instantly setting the value
-            wasJumpTriggered = false;
-        }
-        if (IsGrounded() == false)
-        {
-            CoyoteTime += 0.1f; //acts as a timer since character became ungrounded 
-            //apply the gravity that we calculate over time
-            //fall
-            newVelocity.y += gravity * Time.fixedDeltaTime; //go down (//negative means down, positive means up)
 
-            if (newVelocity.y < -terminalSpeed)
-            {
-                newVelocity.y = -terminalSpeed;
-            }
-        }
+        //MOVEMENT
 
         if (playerInput.x != 0 && isDashing == false)
         {
@@ -273,6 +287,18 @@ public class PlayerController : MonoBehaviour
             if (newVelocity.x < -maxSpeed)
             {
                 newVelocity.x = -maxSpeed; //only works in the left direction
+            }
+
+            if (isDashing == true)
+            {
+                if (newVelocity.x > maxSpeed)
+                {
+                    newVelocity.x = dashSpeed; //only works in the right direction
+                }
+                if (newVelocity.x < -maxSpeed)
+                {
+                    newVelocity.x = -dashSpeed; //only works in the left direction
+                }
             }
 
             //QUICK TURN IMPLEMENTATION
@@ -354,6 +380,7 @@ public class PlayerController : MonoBehaviour
                              //use raycasting2D -> cast a raycast from the character's feet and if it hits the ground then it's grounded 
                              //or use boxcast 
     {
+
         //Using: https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/physics2d/raycast
 
         //Using: https://kylewbanks.com/blog/unity-2d-checking-if-a-character-or-object-is-on-the-ground-using-raycasts
@@ -368,6 +395,7 @@ public class PlayerController : MonoBehaviour
         {
             //Debug.Log("character IS grounded");
             CoyoteTime = 0f;
+            //resetting the fall speed after the character lands
             return true;
         }
 
@@ -399,6 +427,11 @@ public class PlayerController : MonoBehaviour
         //return true;
 
     }
+
+    //IEnumerator isGroundedTime()
+    //{
+    //    yield return WaitForSeconds(fallTimer);
+    //}
 
     public void WallJump()
     {
