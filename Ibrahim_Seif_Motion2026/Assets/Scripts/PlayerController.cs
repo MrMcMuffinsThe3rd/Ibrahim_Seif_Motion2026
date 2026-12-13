@@ -22,21 +22,21 @@ public class PlayerController : MonoBehaviour
     private float accelerationTime = 1;
     private float deccelerationTime = 1;
 
-    public float RaycastGroundDistance;
-    public float RaycastWallDistance;
+     float RaycastGroundDistance = 0.65f;
+     float RaycastWallDistance = 0.3f;
 
     public LayerMask groundLayer;
 
     public float apexHeight;
     public float apexTime;
 
-      public float gravity;
+      float gravity;
       float initialJumpVelocity;
 
      bool wasJumpTriggered;
 
     public float terminalSpeed;
-    public float CoyoteTime;
+     float CoyoteTime;
 
     //this is storing the last facing direction that the character was facing
     private FacingDirection lastFacingDirection = FacingDirection.right;
@@ -46,11 +46,11 @@ public class PlayerController : MonoBehaviour
     private VisualState currentMoveState = VisualState.idle;
 
 
-    public bool isDashing = false;
+     bool isDashing = false;
     public float dashSpeed;
     public float dashDuration;
 
-    public float timeDashing;
+    //public float timeDashing;
     public float wallJumpGravity;
     bool isWallJumping = false;
 
@@ -129,7 +129,7 @@ public class PlayerController : MonoBehaviour
 
         StateUpdate();
 
-        Debug.Log(inspectorTerminalSpeed);
+        //Debug.Log(inspectorTerminalSpeed);
     }
 
     private void StateUpdate()
@@ -449,7 +449,7 @@ public class PlayerController : MonoBehaviour
     {
         //gravity = wallJumpGravity;
 
-        Debug.Log(isWallJumping);
+        //Debug.Log(isWallJumping);
 
         terminalSpeed = wallJumpGravity;
 
