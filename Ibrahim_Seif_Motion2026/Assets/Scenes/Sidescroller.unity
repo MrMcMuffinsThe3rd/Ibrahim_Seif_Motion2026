@@ -1715,7 +1715,8 @@ MonoBehaviour:
   visuals: {fileID: 1598075210}
   acceleration: 1
   decceleration: 2
-  RaycastDistance: 0.65
+  RaycastGroundDistance: 0.65
+  RaycastWallDistance: 0.3
   groundLayer:
     serializedVersion: 2
     m_Bits: 8
@@ -1725,8 +1726,8 @@ MonoBehaviour:
   terminalSpeed: 10
   CoyoteTime: 0
   isDashing: 0
-  dashSpeed: 8
-  dashDuration: 0.5
+  dashSpeed: 6
+  dashDuration: 0.3
   timeDashing: 0
   wallJumpGravity: 2
   onVisualStateChange:

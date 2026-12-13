@@ -22,7 +22,9 @@ public class PlayerController : MonoBehaviour
     private float accelerationTime = 1;
     private float deccelerationTime = 1;
 
-    public float RaycastDistance;
+    public float RaycastGroundDistance;
+    public float RaycastWallDistance;
+
     public LayerMask groundLayer;
 
     public float apexHeight;
@@ -229,11 +231,13 @@ public class PlayerController : MonoBehaviour
             if (lastFacingDirection == FacingDirection.right)
             {
                 newVelocity.x = dashSpeed;
+                newVelocity.y = 0f;
                 StartCoroutine(DashTime());
             }
             if (lastFacingDirection == FacingDirection.left)
             {
                 newVelocity.x = -dashSpeed;
+                newVelocity.y = 0f;
                 StartCoroutine(DashTime());
             }
 
@@ -395,7 +399,7 @@ public class PlayerController : MonoBehaviour
         //Using: https://docs.unity.com/en-us/engine/6000.6/manual/working-with-gameobjects/layers/create
 
         Debug.DrawRay(transform.position, Vector2.down, Color.green);
-        RaycastHit2D groundHit = Physics2D.Raycast(transform.position, Vector2.down, RaycastDistance, groundLayer); //returns RaycastHit2D
+        RaycastHit2D groundHit = Physics2D.Raycast(transform.position, Vector2.down, RaycastGroundDistance, groundLayer); //returns RaycastHit2D
 
         //Debug.Log(hit.collider.gameObject.name);
 
@@ -408,8 +412,8 @@ public class PlayerController : MonoBehaviour
         }
 
         //WALL JUMPING IMPLEMENTATION
-        RaycastHit2D RightWallHit = Physics2D.Raycast(transform.position, Vector2.right, RaycastDistance, groundLayer); //detects walls on the right
-        RaycastHit2D LeftWallHit = Physics2D.Raycast(transform.position, Vector2.left, RaycastDistance, groundLayer); //detects walls on the left
+        RaycastHit2D RightWallHit = Physics2D.Raycast(transform.position, Vector2.right, RaycastWallDistance, groundLayer); //detects walls on the right
+        RaycastHit2D LeftWallHit = Physics2D.Raycast(transform.position, Vector2.left, RaycastWallDistance, groundLayer); //detects walls on the left
 
         //For raycast debugging
         Debug.DrawRay(transform.position, Vector2.right, Color.red);
