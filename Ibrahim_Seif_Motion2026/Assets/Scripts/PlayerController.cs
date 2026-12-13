@@ -52,6 +52,8 @@ public class PlayerController : MonoBehaviour
     public float wallJumpGravity;
     bool isWallJumping = false;
 
+    float inspectorTerminalSpeed;
+
     public UnityEvent<VisualState> onVisualStateChange; //we're passing our visualState which is the thing we want our animation to change to
 
     private VisualState currentVisualState = VisualState.idle;
@@ -82,6 +84,9 @@ public class PlayerController : MonoBehaviour
         gravity = -2 * apexHeight / (apexTime * apexTime);
 
         initialJumpVelocity = 2 * apexHeight / apexTime;
+
+        //saves the player input in the inspector for terminalSpeed in a variable
+        inspectorTerminalSpeed = terminalSpeed;
     }
 
     void FixedUpdate()
@@ -121,6 +126,8 @@ public class PlayerController : MonoBehaviour
         }
 
         StateUpdate();
+
+        Debug.Log(inspectorTerminalSpeed);
     }
 
     private void StateUpdate()
@@ -179,6 +186,7 @@ public class PlayerController : MonoBehaviour
     private void MovementUpdate(Vector2 playerInput)
     {
         Vector2 newVelocity = playerRB.linearVelocity;
+        terminalSpeed = inspectorTerminalSpeed;
 
         //JUMPING
 
@@ -438,6 +446,8 @@ public class PlayerController : MonoBehaviour
         //gravity = wallJumpGravity;
 
         Debug.Log(isWallJumping);
+
+        terminalSpeed = wallJumpGravity;
 
         CoyoteTime = 0;
 
