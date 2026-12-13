@@ -1720,14 +1720,15 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 8
   apexHeight: 3
-  apexTime: 1
+  apexTime: 0.6
   gravity: 0
-  terminalSpeed: 5
+  terminalSpeed: 10
   CoyoteTime: 0
   isDashing: 0
-  dashSpeed: 5
-  dashDuration: 0
-  wallJumpGravity: 1
+  dashSpeed: 8
+  dashDuration: 0.5
+  timeDashing: 0
+  wallJumpGravity: 2
   onVisualStateChange:
     m_PersistentCalls:
       m_Calls:
